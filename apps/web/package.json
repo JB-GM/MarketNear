@@ -1,0 +1,30 @@
+{
+  "name": "@marketnear/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "tsc -p tsconfig.tests.json && tsx --test --test-concurrency=1 tests/*.test.ts tests/*.test.tsx"
+  },
+  "dependencies": {
+    "@marketnear/shared": "0.1.0",
+    "react": "~19.3.1",
+    "react-dom": "~19.3.1",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "vite": "~8.3.4",
+    "@vitejs/plugin-react": "~6.1.2",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@testing-library/react": "^16.0.0",
+    "@testing-library/user-event": "^14.0.0",
+    "jsdom": "^27.0.0",
+    "@types/jsdom": "^27.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "~6.0.3"
+  }
+}

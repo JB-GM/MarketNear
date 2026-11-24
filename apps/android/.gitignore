@@ -1,0 +1,7 @@
+/.expo/
+/android/
+/ios/
+/dist/
+/*.keystore
+/.env*
+!/.env.example

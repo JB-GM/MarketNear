@@ -1,0 +1,29 @@
+{
+  "name": "@marketnear/android",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@marketnear/shared": "0.1.0",
+    "expo": "~56.0.24",
+    "expo-build-properties": "~56.0.27",
+    "expo-constants": "~56.0.27",
+    "expo-file-system": "~56.0.11",
+    "expo-image-picker": "~56.0.25",
+    "expo-secure-store": "~56.0.4",
+    "react": "19.2.3",
+    "react-native": "~0.85.3",
+    "react-native-safe-area-context": "~5.7.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "~19.2.0",
+    "tsx": "^4.0.0",
+    "typescript": "~6.0.3"
+  }
+}

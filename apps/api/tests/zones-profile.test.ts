@@ -5,8 +5,9 @@ import { meResponseSchema, zonesResponseSchema } from '@marketnear/shared';
 import { harness, type Harness } from './helpers.js';
 
 async function login(h: Harness, email: string) {
-  await h.auth.requestOtp({ email });
-  return h.auth.verifyOtp({ email, code: h.codes.get(email)! });
+  if (await h.models.User.exists({ email, emailVerified: true })) return h.auth.login({ email, password: 'Clave de pruebas 2026' });
+  await h.auth.register({ email, password: 'Clave de pruebas 2026' });
+  return h.auth.verifyEmail({ email, code: h.codes.get(email)! });
 }
 async function insertZone(h: Harness, name = 'Zona de prueba') {
   const result = await h.connection.collection('zones').insertOne({

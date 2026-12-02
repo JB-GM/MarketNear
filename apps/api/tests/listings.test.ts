@@ -37,8 +37,8 @@ test('sesión/perfil obligatorios, validación y price null; no URLs arbitrarias
   const h = await harness();
   try {
     await request(h.app).get('/api/listings').expect(401);
-    await h.auth.requestOtp({ email: 'empty@example.com' });
-    const empty = await h.auth.verifyOtp({ email: 'empty@example.com', code: h.codes.get('empty@example.com')! });
+    await h.auth.register({ email: 'empty@example.com', password: 'Clave de pruebas 2026' });
+    const empty = await h.auth.verifyEmail({ email: 'empty@example.com', code: h.codes.get('empty@example.com')! });
     await request(h.app).post('/api/listings').set('Authorization', 'Bearer ' + empty.accessToken).send(listingBody).expect(403);
     const a = await actor(h, 'valid@example.com');
     for (const body of [

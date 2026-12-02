@@ -22,7 +22,7 @@ export function Profile() {
       <label>Tu zona<select required value={zoneId} onChange={e => setZoneId(e.target.value)} disabled={task.busy}><option value="">Elige tu zona</option>{zones.map(zone => <option key={zone.id} value={zone.id}>{zone.name} · {zone.municipality}</option>)}</select></label>
       <div id="profile-feedback"><Feedback error={task.error} success={task.success}/></div>
       <div className="actions profile-actions"><button className="button" type="submit" disabled={task.busy}>{task.busy ? 'Guardando…' : initial ? 'Guardar y explorar' : 'Guardar cambios'}<Icon name="arrow"/></button></div>
-      <div className="account-actions">
+      <div className="account-actions"><a className="text-button" href="#/ajustes"><Icon name="sliders" size={18}/>Ajustes, planes y ayuda</a>
         {!initial && <a className="text-button" href={'#/resenas/' + user.id}><Icon name="star" size={18}/>Ver mis reseñas</a>}
         <button type="button" className="text-button profile-logout" onClick={() => api.session.clear()}><Icon name="exit" size={18}/>Salir de mi cuenta</button>
       </div>

@@ -1,0 +1,31 @@
+# Servicio único: web compilada + API. No usar plan free (disco y SMTP).
+services:
+  - type: web
+    name: marketnear
+    runtime: node
+    plan: starter
+    numInstances: 1
+    autoDeployTrigger: 'off'
+    buildCommand: npm ci --workspace=@marketnear/shared --workspace=@marketnear/api --workspace=@marketnear/web --include-workspace-root --include=dev && npm run build
+    preDeployCommand: node deploy/render/render-predeploy.mjs
+    startCommand: node deploy/render/render-start.mjs
+    healthCheckPath: /ready
+    disk:
+      name: marketnear-photos
+      mountPath: /var/data/marketnear
+      sizeGB: 10
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 24.22.0
+      - key: MONGODB_URI
+        sync: false
+      - key: OTP_SECRET
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: SMTP_USER
+        value: correogenenal@gmail.com
+      - key: SMTP_PASS
+        sync: false

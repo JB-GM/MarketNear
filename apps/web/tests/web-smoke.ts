@@ -29,10 +29,13 @@ try {
   const zones = zonesResponseSchema.parse(await (await fetch(base + '/api/zones')).json());
   const email = 'proxy-smoke@example.com';
   const post = (path: string, body: unknown) => fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  assert.equal((await post('/api/auth/request-otp', { email })).status, 202);
-  const login = await post('/api/auth/verify-otp', { email, code: h.codes.get(email) });
+  assert.equal((await post('/api/auth/register', { email, password: 'Clave de pruebas 2026' })).status, 202);
+  const login = await post('/api/auth/verify-email', { email, code: h.codes.get(email) });
   assert.equal(login.status, 200);
   const session = verifyOtpResponseSchema.parse(await login.json());
+  const passwordLogin = await post('/api/auth/login', { email, password: 'Clave de pruebas 2026' });
+  assert.equal(passwordLogin.status, 200);
+  assert.equal(verifyOtpResponseSchema.parse(await passwordLogin.json()).user.id, session.user.id);
   const headers = { Authorization: 'Bearer ' + session.accessToken, 'Content-Type': 'application/json' };
   const profile = await fetch(base + '/api/me', { method: 'PATCH', headers, body: JSON.stringify({ name: 'Prueba de proxy', zoneId: zones.zones[0]!.id }) });
   assert.equal(profile.status, 200); meResponseSchema.parse(await profile.json());

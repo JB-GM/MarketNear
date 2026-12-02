@@ -1,28 +1,41 @@
 {
-    "name":  "marketnear",
-    "version":  "0.1.0",
-    "private":  true,
-    "type":  "module",
-    "workspaces":  [
-                       "apps/*",
-                       "packages/*"
-                   ],
-    "engines":  {
-                    "node":  "\u003e=24 \u003c25"
-                },
-    "scripts":  {
-                    "build":  "npm run build:api \u0026\u0026 npm run build --workspace=@marketnear/web",
-                    "test":  "npm run build \u0026\u0026 npm test --workspace=@marketnear/api \u0026\u0026 npm run test:web",
-                    "dev":  "npm run build --workspace=@marketnear/shared \u0026\u0026 npm run dev --workspace=@marketnear/api",
-                    "setup:local":  "node scripts/setup-local.mjs",
-                    "db:prepare":  "npm run db:prepare --workspace=@marketnear/api",
-                    "seed:zones":  "npm run build --workspace=@marketnear/shared \u0026\u0026 npm run seed:zones --workspace=@marketnear/api",
-                    "test:smoke":  "npm run build:api \u0026\u0026 node apps/api/tests/smoke.mjs",
-                    "build:api":  "npm run build --workspace=@marketnear/shared \u0026\u0026 npm run build --workspace=@marketnear/api",
-                    "dev:web":  "npm run dev --workspace=@marketnear/web",
-                    "test:web":  "npm test --workspace=@marketnear/web",
-                    "test:web:smoke":  "tsx apps/web/tests/web-smoke.ts",
-                    "test:android":  "npm run typecheck --workspace=@marketnear/android \u0026\u0026 npm test --workspace=@marketnear/android",
-                    "test:android:smoke":  "tsx apps/android/tests/http-smoke.ts"
-                }
+  "name": "marketnear",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "build": "npm run build:api && npm run build --workspace=@marketnear/web",
+    "test": "npm run build && npm test --workspace=@marketnear/api && npm run test:web && npm run test:deploy",
+    "dev": "npm run build --workspace=@marketnear/shared && npm run dev --workspace=@marketnear/api",
+    "setup:local": "node scripts/setup-local.mjs",
+    "db:prepare": "npm run db:prepare --workspace=@marketnear/api",
+    "seed:zones": "npm run build --workspace=@marketnear/shared && npm run seed:zones --workspace=@marketnear/api",
+    "test:smoke": "npm run build:api && node apps/api/tests/smoke.mjs",
+    "build:api": "npm run build --workspace=@marketnear/shared && npm run build --workspace=@marketnear/api",
+    "dev:web": "npm run dev --workspace=@marketnear/web",
+    "test:web": "npm test --workspace=@marketnear/web",
+    "test:web:smoke": "tsx apps/web/tests/web-smoke.ts",
+    "test:android": "npm run typecheck --workspace=@marketnear/android && npm test --workspace=@marketnear/android",
+    "test:android:smoke": "tsx apps/android/tests/http-smoke.ts",
+    "check:production": "node apps/api/dist/scripts/check-production.js",
+    "release:prepare": "node deploy/prepare-release.mjs",
+    "test:deploy": "node --test deploy/tests/*.test.mjs",
+    "test:backup": "tsx apps/api/tests/backups-smoke.ts"
+  },
+  "overrides": {
+    "body-parser": "^2.4.0",
+    "cross-spawn": "^7.1.0",
+    "minimatch": "^11.0.1",
+    "glob@>=13.0.5 <=14.0.5": "^14.0.6",
+    "@expo/cli": {
+      "zod": "^4.6.6"
+    }
+  }
 }

@@ -3,8 +3,25 @@ import { test } from 'node:test';
 import { meResponseSchema, type PublicMessage } from '@marketnear/shared';
 import { Api, ApiError } from '../src/api';
 import { mergeMessages } from '../src/messages';
+import { readStoredSession } from '../src/session';
+import { emptyFilters, feedPath } from '../src/catalog-query';
 
 const { androidConfig } = require('../build-config.cjs');
+
+test('sesión dañada, vacía o de otro servidor vuelve al acceso', () => {
+  for (const raw of [null, '{broken', '{}', 'null', '123', JSON.stringify({ origin: 'https://old.example', token: 'abc' }), JSON.stringify({ origin: 'https://new.example', token: '' })]) {
+    assert.equal(readStoredSession(raw, 'https://new.example'), null);
+  }
+  assert.equal(readStoredSession(JSON.stringify({ origin: 'https://new.example', token: 'abc' }), 'https://new.example'), 'abc');
+});
+test('filtros y búsqueda se codifican y el estado solo se pide para publicaciones propias', () => {
+  const filters = { ...emptyFilters, category: 'hogar', distance: '1-3km', status: 'cerrada' };
+  const own = new URL('https://example.com' + feedPath('Mesa & silla', true, filters)).searchParams;
+  assert.equal(own.get('q'), 'Mesa & silla'); assert.equal(own.get('mine'), 'true'); assert.equal(own.get('status'), 'cerrada');
+  assert.equal(own.get('category'), 'hogar'); assert.equal(own.get('distance'), '1-3km');
+  const publicFeed = new URL('https://example.com' + feedPath('', false, filters)).searchParams;
+  assert.equal(publicFeed.has('status'), false); assert.equal(publicFeed.has('mine'), false); assert.equal(publicFeed.has('q'), false);
+});
 test('HTTP se limita a variantes internas y destinos privados', () => {
   assert.throws(() => androidConfig({ EXPO_PUBLIC_API_URL: 'http://127.0.0.1:3000' }), /HTTPS/);
   assert.throws(() => androidConfig({ MARKETNEAR_ANDROID_TEST: '1', EXPO_PUBLIC_API_URL: 'http://example.com' }), /HTTPS/);

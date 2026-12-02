@@ -1,0 +1,9 @@
+[Unit]
+Description=Respaldo consistente de MarketNear
+After=network-online.target
+
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=/bin/sh /opt/marketnear/current/deploy/backup-job.sh
+TimeoutStartSec=30min

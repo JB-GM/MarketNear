@@ -22,7 +22,9 @@ export function createAuthLimits(secret: string, now: () => number) {
   const cooldown = make(1, 60_000, true);
   const verifyIp = make(30, 900_000);
   const verifyEmail = make(20, 900_000, true);
-  return { requestIp, requestEmail, cooldown, verifyIp, verifyEmail, close: () => stores.forEach(s => s.shutdown()) };
+  const loginIp = make(30, 900_000);
+  const loginEmail = make(10, 900_000, true);
+  return { requestIp, requestEmail, cooldown, verifyIp, verifyEmail, loginIp, loginEmail, close: () => stores.forEach(s => s.shutdown()) };
 }
 
 

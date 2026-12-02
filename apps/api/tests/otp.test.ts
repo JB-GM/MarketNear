@@ -7,13 +7,13 @@ import { createEmailSender } from '../src/email/email-sender.js';
 test('ceros iniciales, HMAC y uso único', async () => {
   const h = await harness();
   try {
-    await h.auth.requestOtp({ email: 'zero@example.com' });
+    await h.auth.register({ email: 'zero@example.com', password: 'Clave de pruebas 2026' });
     assert.equal(h.codes.get('zero@example.com'), '000001');
     const otp = await h.models.Otp.findOne().orFail();
     assert.match(otp.codeHash, /^[a-f0-9]{64}$/);
     assert.equal(JSON.stringify(otp).includes('"code":'), false);
-    await h.auth.verifyOtp({ email: 'zero@example.com', code: '000001' });
-    await assert.rejects(h.auth.verifyOtp({ email: 'zero@example.com', code: '000001' }), { code: 'INVALID_OTP' });
+    await h.auth.verifyEmail({ email: 'zero@example.com', code: '000001' });
+    await assert.rejects(h.auth.verifyEmail({ email: 'zero@example.com', code: '000001' }), { code: 'INVALID_OTP' });
   } finally { await h.close(); }
 });
 
@@ -21,17 +21,17 @@ test('vencimiento exacto y quinto fallo bloquean con el mismo error', async () =
   const h = await harness();
   try {
     const email = 'expiry@example.com';
-    await h.auth.requestOtp({ email });
+    await h.auth.register({ email, password: 'Clave de pruebas 2026' });
     h.advance(600_000);
-    await assert.rejects(h.auth.verifyOtp({ email, code: h.codes.get(email)! }), { code: 'INVALID_OTP' });
-    await h.auth.requestOtp({ email });
-    for (let i = 0; i < 5; i++) await assert.rejects(h.auth.verifyOtp({ email, code: '999999' }), { code: 'INVALID_OTP' });
+    await assert.rejects(h.auth.verifyEmail({ email, code: h.codes.get(email)! }), { code: 'INVALID_OTP' });
+    await h.auth.register({ email, password: 'Clave de pruebas 2026' });
+    for (let i = 0; i < 5; i++) await assert.rejects(h.auth.verifyEmail({ email, code: '999999' }), { code: 'INVALID_OTP' });
     const otp = await h.models.Otp.findOne({ email }).orFail();
     assert.equal(otp.attempts, 5);
-    await assert.rejects(h.auth.verifyOtp({ email, code: h.codes.get(email)! }), { code: 'INVALID_OTP' });
-    await assert.rejects(h.auth.verifyOtp({ email: 'absent@example.com', code: '000000' }), { code: 'INVALID_OTP' });
-    await h.auth.requestOtp({ email });
-    await h.auth.verifyOtp({ email, code: h.codes.get(email)! });
+    await assert.rejects(h.auth.verifyEmail({ email, code: h.codes.get(email)! }), { code: 'INVALID_OTP' });
+    await assert.rejects(h.auth.verifyEmail({ email: 'absent@example.com', code: '000000' }), { code: 'INVALID_OTP' });
+    await h.auth.register({ email, password: 'Clave de pruebas 2026' });
+    await h.auth.verifyEmail({ email, code: h.codes.get(email)! });
   } finally { await h.close(); }
 });
 

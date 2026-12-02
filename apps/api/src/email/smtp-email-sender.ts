@@ -9,10 +9,12 @@ export class SmtpEmailSender implements EmailSender {
       disableFileAccess: true, disableUrlAccess: true,
     });
   }
-  async sendOtp(email: string, code: string): Promise<void> {
+  async verify(): Promise<void> { await this.transport.verify(); }
+  async sendOtp(email: string, code: string, purpose: 'verify-email' | 'reset-password' = 'verify-email'): Promise<void> {
     await this.transport.sendMail({
-      from: this.user, to: email, subject: 'Tu código de MarketNear',
-      text: 'Tu código de acceso es ' + code + '. Vence en 10 minutos. Si no lo solicitaste, ignora este mensaje.',
+      from: this.user, to: email, subject: purpose === 'verify-email' ? 'Confirma tu correo en MarketNear' : 'Restablece tu contraseña de MarketNear',
+      text: (purpose === 'verify-email' ? 'Tu código para confirmar tu correo es ' : 'Tu código para establecer una nueva contraseña es ')
+        + code + '. Vence en 10 minutos. No lo compartas. Si no lo solicitaste, ignora este mensaje.',
     });
   }
 }

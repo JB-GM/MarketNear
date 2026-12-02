@@ -1,6 +1,8 @@
+import { webHost } from './web-host.js';
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
+import { requestContext } from './middleware/request-context.js';
 import type { Env } from './config/env.js';
 import type { Models } from './config/database.js';
 import type { EmailSender } from './email/email-sender.js';
@@ -30,6 +32,7 @@ export function createApp(options: {
   config: Env; models: Models; emailSender: EmailSender;
   now?: () => number; generateCode?: () => string; storageRoot?: string;
   checkDatabase?: () => Promise<void>;
+  requestLogger?: (line: string) => void;
 }) {
   const { config, models, emailSender } = options;
   const now = options.now ?? Date.now;
@@ -45,7 +48,8 @@ export function createApp(options: {
   const reports = new ReportsService(models, now);
   const app = express();
   app.disable('x-powered-by');
-  app.set('trust proxy', false);
+  app.set('trust proxy', config.TRUST_PROXY);
+  app.use(requestContext(config.NODE_ENV === 'production', options.requestLogger));
   app.use(helmet());
   app.use('/api', (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
   app.use(cors({
@@ -85,6 +89,7 @@ export function createApp(options: {
   app.use('/api/listings', listingsRoutes(requireAuth(models, config, now), listings, storage));
   app.use('/api', messagesRoutes(requireAuth(models, config, now), messages, messageLimits));
   app.use('/api/interactions', interactionsRoutes(requireAuth(models, config, now), interactions));
+  if (config.WEB_ROOT) app.use(webHost(config.WEB_ROOT));
   app.use(notFound);
   app.use(errorHandler);
   return { app, auth, close: () => { limits.close(); messageLimits.close(); reputationLimits.close(); } };

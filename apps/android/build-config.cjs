@@ -13,13 +13,18 @@ function androidConfig(env) {
   return {
     name: internal ? 'MarketNear Pruebas' : 'MarketNear',
     slug: 'marketnear',
-    version: '0.1.1',
+    version: '0.3.0',
+    icon: './assets/brand-v1/app-icon.png',
     platforms: ['android'],
     orientation: 'portrait',
-    android: { package: internal ? 'com.marketnear.android.test' : 'com.marketnear.android', versionCode: 2, allowBackup: false },
-    extra: { apiOrigin: url.origin },
+    android: {
+      package: internal ? 'com.marketnear.android.test' : 'com.marketnear.android',
+      versionCode: 6, allowBackup: false, softwareKeyboardLayoutMode: 'resize',
+      adaptiveIcon: { foregroundImage: './assets/brand-v1/adaptive-foreground.png', backgroundColor: '#f2f7fd' },
+    },
+    extra: { apiOrigin: url.origin, internalTest: internal },
     plugins: [
-      ['expo-build-properties', { android: { usesCleartextTraffic: url.protocol === 'http:' } }],
+      ['expo-build-properties', { android: { usesCleartextTraffic: internal } }],
       'expo-secure-store',
       ['expo-image-picker', { microphonePermission: false, cameraPermission: false }],
     ],

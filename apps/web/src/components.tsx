@@ -1,7 +1,14 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { ApiError } from './lib/api.js';
-export type IconName = 'leaf' | 'search' | 'grid' | 'chat' | 'plus' | 'user' | 'pin' | 'arrow' | 'bag' | 'image' | 'check' | 'star' | 'exit' | 'sliders' | 'send';
+export type IconName = 'leaf' | 'search' | 'grid' | 'chat' | 'plus' | 'user' | 'pin' | 'arrow' | 'bag' | 'image' | 'check' | 'star' | 'exit' | 'sliders' | 'send' | 'list' | 'home' | 'monitor' | 'shirt' | 'car' | 'food' | 'tools';
 const paths: Record<IconName, ReactNode> = {
+  list: <><path d="M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1"/></>,
+  home: <><path d="m3 10 9-7 9 7v11H3V10Z"/><path d="M9 21v-8h6v8"/></>,
+  monitor: <><rect x="3" y="3" width="18" height="13" rx="2"/><path d="M8 21h8m-4-5v5"/></>,
+  shirt: <path d="m8 3-6 4 3 5 3-2v11h8V10l3 2 3-5-6-4c-1 4-7 4-8 0Z"/>,
+  car: <><path d="m4 10 2-6h12l2 6M3 17v-7h18v7H3Zm2 0v3m14-3v3M6 13h2m8 0h2"/></>,
+  food: <><path d="M5 3v7m3-7v7m-6-7v7c0 4 6 4 6 0M5 13v8M19 3c-6 3-6 10 0 10v8V3Z"/></>,
+  tools: <><path d="m14 6 4 4 4-4a7 7 0 0 1-9 9l-7 7-4-4 7-7a7 7 0 0 1 9-9l-4 4Z"/></>,
   leaf: <><path d="M20 3C7 2 2 9 5 16c7 3 14-2 15-13Z"/><path d="m4 21 11-12"/></>,
   search: <><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></>,
   grid: <><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></>,
@@ -21,7 +28,8 @@ const paths: Record<IconName, ReactNode> = {
 export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
-export function Brand() { return <span className="brand"><span className="brand-mark"><Icon name="leaf" size={25}/></span>Market<span>Near</span></span>; }
+const brandLogo = new URL('./assets/brand.png', import.meta.url).href;
+export function Brand() { return <span className="brand"><span className="brand-mark"><img src={brandLogo} alt=""/></span>Market<span>Near</span></span>; }
 export function Feedback({ error = '', success = '' }: { error?: string; success?: string }) {
   return <>{error && <p className="feedback error" role="alert">{error}</p>}{success && <p className="feedback success" role="status"><Icon name="check"/>{success}</p>}</>;
 }

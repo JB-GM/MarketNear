@@ -10,3 +10,16 @@ apps/api/var/
 .DS_Store
 Thumbs.db
 
+
+# Entregas locales, compilaciones nativas y claves de firma
+outputs/
+apps/android/.expo/
+apps/android/android/
+*.apk
+*.aab
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key

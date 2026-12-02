@@ -19,12 +19,101 @@ const user = { id: userId, email: 'test@example.com', name: null as string | nul
 const zones = { zones: [{ id: zoneId, name: 'Huauchinango Centro', municipality: 'Huauchinango' }] };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 afterEach(() => { cleanup(); dom.window.sessionStorage.clear(); dom.window.location.hash = ''; });
+
+test('registro web confirma contraseña y exige código antes de guardar sesión', async () => {
+  const { Auth } = await import('../src/pages/Auth.js');
+  const { AUTH_CODE_MESSAGE } = await import('@marketnear/shared');
+  const session = new SessionStore(dom.window.sessionStorage);
+  const calls: string[] = [];
+  const api = new ApiClient(session, async (url, init) => {
+    calls.push(String(url)); const body = JSON.parse(String(init?.body));
+    assert.equal(body.email, 'new@example.com');
+    if (url === '/api/auth/register') { assert.equal(body.password, 'Clave de pruebas 2026'); return json({ message: AUTH_CODE_MESSAGE }, 202); }
+    assert.equal(url, '/api/auth/verify-email'); assert.equal(body.code, '000001');
+    assert.equal('password' in body, false);
+    return json({ user, accessToken: 'registered-token', tokenType: 'Bearer', expiresIn: 604800 });
+  });
+  const view = render(<Auth api={api}/>);
+  fireEvent.click(view.getByRole('button', { name: 'Crear cuenta' }));
+  fireEvent.change(view.getByLabelText('Correo electrónico'), { target: { value: ' NEW@example.com ' } });
+  fireEvent.change(view.getByLabelText('Contraseña'), { target: { value: 'Clave de pruebas 2026' } });
+  fireEvent.change(view.getByLabelText('Confirmar contraseña'), { target: { value: 'Otra clave diferente' } });
+  fireEvent.submit(view.container.querySelector('form')!);
+  await view.findByText('Las contraseñas no coinciden.'); assert.equal(calls.length, 0);
+  fireEvent.change(view.getByLabelText('Confirmar contraseña'), { target: { value: 'Clave de pruebas 2026' } });
+  fireEvent.submit(view.container.querySelector('form')!);
+  await view.findByLabelText('Código de 6 dígitos'); assert.equal(session.token, null);
+  assert.equal(view.getByRole('button', { name: /Reenviar en/ }).hasAttribute('disabled'), true);
+  fireEvent.change(view.getByLabelText('Código de 6 dígitos'), { target: { value: '000001' } });
+  fireEvent.click(view.getByRole('button', { name: 'Confirmar correo' }));
+  await waitFor(() => assert.equal(session.token, 'registered-token'));
+  assert.deepEqual(calls, ['/api/auth/register', '/api/auth/verify-email']);
+});
+
+test('recuperación web permite nueva contraseña y vuelve a acceso sin iniciar sesión', async () => {
+  const { Auth } = await import('../src/pages/Auth.js');
+  const { AUTH_CODE_MESSAGE, PASSWORD_RESET_MESSAGE } = await import('@marketnear/shared');
+  const session = new SessionStore(dom.window.sessionStorage);
+  const calls: string[] = [];
+  const api = new ApiClient(session, async (url, init) => {
+    calls.push(String(url)); const body = JSON.parse(String(init?.body));
+    if (url === '/api/auth/forgot-password') { assert.deepEqual(body, { email: 'old@example.com' }); return json({ message: AUTH_CODE_MESSAGE }, 202); }
+    assert.equal(url, '/api/auth/reset-password');
+    assert.deepEqual(body, { email: 'old@example.com', code: '123456', password: 'Nueva clave de prueba' });
+    return json({ message: PASSWORD_RESET_MESSAGE });
+  });
+  const view = render(<Auth api={api}/>);
+  fireEvent.click(view.getByRole('button', { name: 'Olvidé mi contraseña' }));
+  fireEvent.change(view.getByLabelText('Correo electrónico'), { target: { value: 'old@example.com' } });
+  fireEvent.click(view.getByRole('button', { name: 'Enviar código' }));
+  await view.findByLabelText('Nueva contraseña');
+  fireEvent.change(view.getByLabelText('Código de 6 dígitos'), { target: { value: '123456' } });
+  fireEvent.change(view.getByLabelText('Nueva contraseña'), { target: { value: 'Nueva clave de prueba' } });
+  fireEvent.change(view.getByLabelText('Confirmar contraseña'), { target: { value: 'Nueva clave de prueba' } });
+  fireEvent.click(view.getByRole('button', { name: 'Guardar contraseña' }));
+  await view.findByText(PASSWORD_RESET_MESSAGE);
+  assert.equal(session.token, null); assert.equal((view.getByLabelText('Contraseña') as HTMLInputElement).value, '');
+  assert.deepEqual(calls, ['/api/auth/forgot-password', '/api/auth/reset-password']);
+});
+test('búsqueda global navega desde perfil y conserva los productos al cambiar la presentación', async () => {
+  dom.window.location.hash = '/perfil';
+  const session = new SessionStore(dom.window.sessionStorage); session.set('test-token');
+  const listing = { id: listingId, sellerId: userId, sellerName: 'María', type: 'articulo', category: 'hogar',
+    title: 'Mesa local', description: 'Una mesa de madera local.', price: 450, images: [], zoneName: 'Huauchinango Centro',
+    distanceBucket: '<1km', status: 'activa', createdAt: user.createdAt };
+  const queries: URLSearchParams[] = [];
+  const api = new ApiClient(session, async url => {
+    if (url === '/api/me') return json({ user: { ...user, name: 'María', zoneId } });
+    if (url === '/api/zones') return json(zones);
+    if (String(url).startsWith('/api/listings?')) {
+      queries.push(new URL(String(url), 'http://localhost').searchParams);
+      return json({ items: [listing], nextCursor: null });
+    }
+    throw Error('unexpected request ' + url);
+  });
+  const view = render(<App session={session} client={api}/>);
+  await view.findByLabelText('Buscar en MarketNear');
+  fireEvent.change(view.getByLabelText('Buscar en MarketNear'), { target: { value: 'Mesa & madera' } });
+  fireEvent.click(view.getByRole('button', { name: 'Buscar en todo el mercado' }));
+  await view.findByRole('heading', { name: 'Mesa local' });
+  assert.equal(queries.at(-1)?.get('q'), 'Mesa & madera');
+  assert.equal(new URLSearchParams(dom.window.location.hash.split('?')[1]).get('q'), 'Mesa & madera');
+  fireEvent.click(view.getByRole('button', { name: 'Ver en lista' }));
+  assert.equal(view.getByRole('button', { name: 'Ver en lista' }).getAttribute('aria-pressed'), 'true');
+  assert.ok(view.getByRole('heading', { name: 'Mesa local' }));
+  const count = queries.length;
+  fireEvent.click(view.getByRole('button', { name: 'Ver en cuadrícula' }));
+  assert.equal(queries.length, count);
+  fireEvent.change(view.getByLabelText('Tipo'), { target: { value: 'articulo' } });
+  await waitFor(() => assert.equal(queries.at(-1)?.get('type'), 'articulo'));
+  fireEvent.click(view.getByRole('button', { name: 'Limpiar filtros' }));
+  await waitFor(() => assert.equal(queries.at(-1)?.get('q'), null));
+});
 test('acceso real de componentes exige perfil, guarda y muestra vacío honesto; salida limpia', async () => {
   const session = new SessionStore(dom.window.sessionStorage);
   let savedUser = { ...user }; let verifyCount = 0;
   const api = new ApiClient(session, async (url, init) => {
-    if (url === '/api/auth/request-otp') return json({ message: 'Si el correo es válido, recibirás un código de acceso.' }, 202);
-    if (url === '/api/auth/verify-otp') { verifyCount++; return json({ user: savedUser, accessToken: 'test-token', tokenType: 'Bearer', expiresIn: 604800 }); }
+    if (url === '/api/auth/login') { verifyCount++; return json({ user: savedUser, accessToken: 'test-token', tokenType: 'Bearer', expiresIn: 604800 }); }
     if (url === '/api/zones') return json(zones);
     if (url === '/api/me' && init?.method === 'PATCH') { savedUser = { ...savedUser, name: 'María', zoneId }; return json({ user: savedUser }); }
     if (url === '/api/me') return json({ user: savedUser });
@@ -33,9 +122,7 @@ test('acceso real de componentes exige perfil, guarda y muestra vacío honesto; 
   });
   const view = render(<App session={session} client={api}/>);
   fireEvent.change(view.getByLabelText('Correo electrónico'), { target: { value: 'test@example.com' } });
-  fireEvent.click(view.getByRole('button', { name: 'Recibir código' }));
-  await view.findByLabelText('Código de 6 dígitos');
-  fireEvent.change(view.getByLabelText('Código de 6 dígitos'), { target: { value: '000001' } });
+  fireEvent.change(view.getByLabelText('Contraseña'), { target: { value: 'Clave de pruebas 2026' } });
   fireEvent.click(view.getByRole('button', { name: 'Entrar a MarketNear' }));
   await view.findByRole('heading', { name: 'Primero, hagamos comunidad' });
   fireEvent.change(view.getByLabelText('Nombre'), { target: { value: 'María' } });
@@ -118,11 +205,13 @@ test('UI con API/Mongo reales: dos cuentas, foto/edición, chat/borrado, complet
     const client = (store: InstanceType<typeof SessionStore>) => new ApiClient(store, (url, init) => fetch(base + String(url), init));
     const go = async (path: string) => { await act(async () => { dom.window.location.hash = '/' + path; }); };
     async function login(store: InstanceType<typeof SessionStore>, email: string) {
+      if (!await h.models.User.exists({ email })) {
+        await h.auth.register({ email, password: 'Clave de pruebas 2026' });
+        await h.auth.verifyEmail({ email, code: h.codes.get(email)! });
+      }
       view?.unmount(); view = render(<App session={store} client={client(store)}/>);
       fireEvent.change(view.getByLabelText('Correo electrónico'), { target: { value: email } });
-      fireEvent.click(view.getByRole('button', { name: 'Recibir código' }));
-      await view.findByLabelText('Código de 6 dígitos');
-      fireEvent.change(view.getByLabelText('Código de 6 dígitos'), { target: { value: h.codes.get(email)! } });
+      fireEvent.change(view.getByLabelText('Contraseña'), { target: { value: 'Clave de pruebas 2026' } });
       fireEvent.click(view.getByRole('button', { name: 'Entrar a MarketNear' }));
     }
     await login(buyerStore, 'buyer-ui@example.com');
@@ -130,7 +219,7 @@ test('UI con API/Mongo reales: dos cuentas, foto/edición, chat/borrado, complet
     fireEvent.change(view!.getByLabelText('Nombre'), { target: { value: 'Compradora UI' } });
     fireEvent.change(view!.getByLabelText('Tu zona'), { target: { value: zone } });
     fireEvent.click(view!.getByRole('button', { name: 'Guardar y explorar' }));
-    await view!.findByRole('heading', { name: 'Descubre lo bueno de cerca.' });
+    await view!.findByRole('heading', { name: 'Tu comunidad. Tu mercado.' });
     await go('publicar'); await view!.findByLabelText('Título');
     fireEvent.change(view!.getByLabelText('Título'), { target: { value: 'Banco de prueba UI' } });
     fireEvent.change(view!.getByLabelText('Descripción'), { target: { value: 'Un banco de prueba con foto real sintética.' } });
@@ -170,7 +259,7 @@ test('UI con API/Mongo reales: dos cuentas, foto/edición, chat/borrado, complet
     fireEvent.click(view!.getByRole('button', { name: 'Eliminar mensaje' }));
     await view!.findByText('Mensaje eliminado');
     await go('explorar'); await login(sellerStore, 'seller-ui@example.com');
-    await view!.findByRole('heading', { name: 'Descubre lo bueno de cerca.' });
+    await view!.findByRole('heading', { name: 'Tu comunidad. Tu mercado.' });
     await go('chat/' + interaction); await view!.findByLabelText('Tu mensaje');
     await view!.findByText('Mensaje eliminado');
     fireEvent.click(view!.getByRole('button', { name: 'Completar interacción' }));

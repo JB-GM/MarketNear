@@ -22,6 +22,10 @@ y regex escapadas. Secretos solo en .env excluido de Git.
 OTP: crypto, seis dígitos, HMAC, diez minutos, cinco intentos, uno activo por email,
 comparación en tiempo constante y consumo único atómico. JWT: siete días.
 Solo desarrollo sin SMTP permite imprimir OTP; jamás devolverlo al cliente.
+Desde la fase 011 el acceso requiere correo y contraseña. Los códigos solo verifican
+el correo o permiten establecer una contraseña; su finalidad forma parte del HMAC.
+Contraseñas: scrypt asíncrono y sal aleatoria, nunca texto plano. Restablecer incrementa
+la versión de sesión e invalida los JWT anteriores, conservando la identidad del usuario.
 
 ### IV. Contrato único y modularidad mínima
 TypeScript estricto, ESM, npm workspaces. packages/shared (@marketnear/shared) contiene
@@ -57,5 +61,5 @@ MINOR agrega reglas, PATCH aclara. No añadir aprobaciones para decisiones rutin
 Revisar constitución antes de implementar; justificar complejidad adicional en plan.
 No modificar plantillas oficiales para personalizar una funcionalidad.
 
-**Version**: 1.1.0 | **Ratified**: 2026-10-20 | **Last Amended**: 2026-11-11
+**Version**: 1.2.0 | **Ratified**: 2026-10-20 | **Last Amended**: 2026-11-25
 

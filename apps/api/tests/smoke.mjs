@@ -86,11 +86,11 @@ try {
   const post = (path, body) => fetch(base + path, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });
-  const issued = await post('/api/auth/request-otp', { email });
+  const issued = await post('/api/auth/register', { email, password: 'Clave de pruebas 2026' });
   assert.equal(issued.status, 202);
   const otp = output.match(/OTP para smoke@example.com: ([0-9]{6})/)?.[1];
   assert.ok(otp, 'Código de desarrollo capturado sin publicarlo');
-  const verified = await post('/api/auth/verify-otp', { email, code: otp });
+  const verified = await post('/api/auth/verify-email', { email, code: otp });
   assert.equal(verified.status, 200);
   const session = await verified.json();
   const me = await fetch(base + '/api/me', { headers: { Authorization: 'Bearer ' + session.accessToken } });
@@ -142,10 +142,10 @@ try {
   assert.equal(edited.status, 200);
   assert.equal((await edited.json()).listing.price, 0);
   const buyerEmail = 'smoke-buyer@example.com';
-  assert.equal((await post('/api/auth/request-otp', { email: buyerEmail })).status, 202);
+  assert.equal((await post('/api/auth/register', { email: buyerEmail, password: 'Clave de pruebas 2026' })).status, 202);
   const buyerCode = output.match(/OTP para smoke-buyer@example.com: ([0-9]{6})/)?.[1];
   assert.ok(buyerCode);
-  const buyerLogin = await post('/api/auth/verify-otp', { email: buyerEmail, code: buyerCode });
+  const buyerLogin = await post('/api/auth/verify-email', { email: buyerEmail, code: buyerCode });
   assert.equal(buyerLogin.status, 200);
   const buyerSession = await buyerLogin.json();
   const buyerHeaders = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + buyerSession.accessToken };
@@ -237,7 +237,7 @@ try {
     body: JSON.stringify({ name: 'Sin sesión', zoneId: catalog.zones[0].id }),
   });
   assert.equal(noSession.status, 401);
-  assert.equal((await post('/api/auth/verify-otp', { email, code: otp })).status, 401);
+  assert.equal((await post('/api/auth/verify-email', { email, code: otp })).status, 401);
   assert.equal((await fetch(base + '/api/me')).status, 401);
   console.log('Smoke OK: fases1-5, dos participantes, chat/observador real, reseñas bilaterales, reputación, reportes privados y persistencia.');
   console.log('Duración: ' + Math.round(performance.now() - started) + ' ms. Sin credenciales mostradas.');

@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
+import { z } from 'zod';
 import sharp from 'sharp';
 import {
-  requestOtpResponseSchema, verifyOtpResponseSchema, meResponseSchema, zonesResponseSchema,
+  authCodeResponseSchema, verifyOtpResponseSchema, meResponseSchema, zonesResponseSchema,
   listingResponseSchema, listingFeedResponseSchema, interactionResponseSchema, interactionsResponseSchema,
   messageResponseSchema, messagesResponseSchema,
+  reviewResponseSchema, reviewsResponseSchema, reportResponseSchema,
 } from '@marketnear/shared';
 import { harness } from '../../api/tests/helpers.js';
 import { seedZones } from '../../api/src/modules/zones/zones.seed.js';
@@ -22,9 +24,11 @@ async function smoke() {
     async function login(email: string, name: string) {
       let token: string | null = null;
       const api = new Api(origin, () => token, () => { token = null; });
-      await api.request('/auth/request-otp', requestOtpResponseSchema, { method: 'POST', json: { email } });
-      token = (await api.request('/auth/verify-otp', verifyOtpResponseSchema,
+      await api.request('/auth/register', authCodeResponseSchema, { method: 'POST', json: { email, password: 'Clave de pruebas 2026' } });
+      token = (await api.request('/auth/verify-email', verifyOtpResponseSchema,
         { method: 'POST', json: { email, code: h.codes.get(email) } })).accessToken;
+      token = (await api.request('/auth/login', verifyOtpResponseSchema,
+        { method: 'POST', json: { email, password: 'Clave de pruebas 2026' } })).accessToken;
       const { zones } = await api.request('/zones', zonesResponseSchema);
       const zoneId = zones[0]!.id;
       const { user } = await api.request('/me', meResponseSchema, { method: 'PATCH', json: { name, zoneId } });
@@ -37,9 +41,9 @@ async function smoke() {
     } });
     const png = await sharp({ create: { width: 32, height: 32, channels: 3, background: '#2474ce' } }).png().toBuffer();
     const form = new FormData();
-    form.append('images', new File([new Uint8Array(png)], 'foto.png', { type: 'image/png' }));
+    for (let index = 0; index < 3; index++) form.append('images', new File([new Uint8Array(png)], 'foto' + index + '.png', { type: 'image/png' }));
     const photo = await seller.api.request('/listings/' + listing.id + '/images', listingResponseSchema, { method: 'POST', form });
-    assert.equal(photo.listing.images.length, 1);
+    assert.equal(photo.listing.images.length, 3);
     assert.ok((await fetch(origin + photo.listing.images[0])).ok);
     await seller.api.request('/listings/' + listing.id, listingResponseSchema, { method: 'PATCH', json: { title: 'Banco Android editado' } });
     const feed = await buyer.api.request('/listings?limit=15&q=Banco', listingFeedResponseSchema);
@@ -54,7 +58,20 @@ async function smoke() {
     const received = await seller.api.request(path + '?epoch=' + before.epoch, messagesResponseSchema);
     assert.equal(received.messages[0]?.id, sent.message.id);
     assert.equal(received.messages[0]?.text, 'Hola desde Android');
-    console.log('Android HTTP: OTP, perfil, publicación, foto, edición, feed y conversación aprobados.');
+    await buyer.api.request('/messages/' + sent.message.id, z.undefined(), { method: 'DELETE' });
+    const deleted = await seller.api.request(path, messagesResponseSchema);
+    assert.equal(deleted.messages[0]?.text, null);
+    const completed = await seller.api.request('/interactions/' + contact.interaction.id + '/complete', interactionResponseSchema, { method: 'PATCH' });
+    assert.equal(completed.interaction.status, 'completada');
+    await buyer.api.request('/interactions/' + contact.interaction.id + '/reviews', reviewResponseSchema, { method: 'POST', json: { rating: 5, comment: 'Prueba de cliente Android' } });
+    const reviews = await buyer.api.request('/users/' + seller.user.id + '/reviews', reviewsResponseSchema);
+    assert.equal(reviews.summary.count, 1);
+    await buyer.api.request('/listings/' + listing.id + '/reports', reportResponseSchema, { method: 'POST', json: { reason: 'otro' } });
+    await seller.api.request('/listings/' + listing.id, listingResponseSchema, { method: 'PATCH', json: { status: 'cerrada' } });
+    const mine = await seller.api.request('/listings?mine=true&status=cerrada', listingFeedResponseSchema);
+    assert.equal(mine.items[0]?.id, listing.id);
+    await seller.api.request('/listings/' + listing.id, z.undefined(), { method: 'DELETE' });
+    console.log('Android HTTP: registro/acceso, perfil, tres fotos, filtros, anuncio propio/cierre/retirada, chat/borrado, completar, reseña y reporte aprobados.');
   } finally {
     server.closeAllConnections();
     await new Promise<void>(resolve => server.close(() => resolve()));

@@ -20,7 +20,7 @@ export class Api {
     const cancel = () => controller.abort();
     if (options.signal?.aborted) cancel();
     options.signal?.addEventListener('abort', cancel);
-    const timer = setTimeout(cancel, options.form ? 35_000 : 12_000);
+    const timer = setTimeout(cancel, options.form ? 90_000 : 12_000);
     try {
       const response = await this.send(this.origin + '/api' + path, {
         method: options.method ?? 'GET', headers, signal: controller.signal,
@@ -31,8 +31,9 @@ export class Api {
       if (!response.ok) {
         const error = errorResponseSchema.safeParse(data);
         const retry = Number(response.headers.get('Retry-After'));
-        throw new ApiError(error.success ? error.data.error.message : 'La API no pudo completar la solicitud.',
-          response.status, Number.isFinite(retry) ? Math.max(0, Math.min(3600, retry)) : 0);
+        const wait = Number.isFinite(retry) ? Math.max(0, Math.min(3600, retry)) : 0;
+        const message = error.success ? error.data.error.message : 'No pudimos completar la solicitud.';
+        throw new ApiError(message + (response.status === 429 && wait ? ' Espera ' + Math.ceil(wait) + ' segundos.' : ''), response.status, wait);
       }
       const result = schema.safeParse(data);
       if (!result.success) throw new ApiError('La API respondió con datos incompatibles.');
@@ -42,7 +43,7 @@ export class Api {
       if (options.signal?.aborted) throw error;
       throw new ApiError(controller.signal.aborted
         ? 'La solicitud tardó demasiado. Comprueba la conexión antes de reintentar.'
-        : 'No pudimos conectar con MarketNear. Revisa la conexión a la API.');
+        : 'No pudimos conectar con MarketNear. Revisa tu conexión a Internet e intenta de nuevo.');
     } finally {
       clearTimeout(timer);
       options.signal?.removeEventListener('abort', cancel);

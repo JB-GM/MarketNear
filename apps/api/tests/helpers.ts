@@ -8,7 +8,7 @@ import { createModels, pingDatabase } from '../src/config/database.js';
 import { createApp } from '../src/app.js';
 import type { EmailSender } from '../src/email/email-sender.js';
 
-export async function harness(options: { sender?: EmailSender; checkDatabase?: () => Promise<void> } = {}) {
+export async function harness(options: { sender?: EmailSender; checkDatabase?: () => Promise<void>; env?: Record<string, unknown> } = {}) {
   const suffix = process.pid + '_' + randomBytes(6).toString('hex');
   const databaseName = 'marketnear_test_' + suffix;
   const base = process.env.MONGODB_TEST_URI ?? 'mongodb://127.0.0.1:27017/marketnear_test';
@@ -30,6 +30,7 @@ export async function harness(options: { sender?: EmailSender; checkDatabase?: (
     NODE_ENV: 'test', OTP_SECRET: randomBytes(32).toString('hex'),
     JWT_SECRET: randomBytes(32).toString('hex'),
     SMTP_USER: 'test@example.com', SMTP_PASS: 'test-transport-only',
+    ...options.env,
   });
   const runtime = createApp({
     config, models, emailSender: sender, now: () => time, storageRoot,

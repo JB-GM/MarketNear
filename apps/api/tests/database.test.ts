@@ -11,6 +11,7 @@ test('producción requiere URI explícita con usuario, contraseña y base de apl
   const env = {
     NODE_ENV: 'production', OTP_SECRET: 'ab'.repeat(32), JWT_SECRET: 'cd'.repeat(32),
     SMTP_USER: 'qa@example.com', SMTP_PASS: 'placeholder',
+    PUBLIC_ORIGIN: 'https://marketnear.example', UPLOAD_ROOT: '/var/lib/marketnear/uploads',
   };
   for (const uri of [undefined, 'mongodb://127.0.0.1/marketnear_prod',
     'mongodb://app@127.0.0.1/marketnear_prod', 'mongodb://app:fake@127.0.0.1/',

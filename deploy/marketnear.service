@@ -1,0 +1,31 @@
+[Unit]
+Description=MarketNear API
+After=network-online.target mongod.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=marketnear
+Group=marketnear
+WorkingDirectory=/opt/marketnear/current/apps/api
+EnvironmentFile=/etc/marketnear/marketnear.env
+ExecStart=/usr/bin/node /opt/marketnear/current/apps/api/dist/server.js
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+KillSignal=SIGTERM
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+ReadWritePaths=/var/lib/marketnear
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

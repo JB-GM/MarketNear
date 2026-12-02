@@ -16,6 +16,10 @@ async function main() {
   const server = runtime.app.listen(config.PORT, config.HOST, () => {
     console.log('MarketNear API disponible en http://' + config.HOST + ':' + config.PORT);
   });
+  server.requestTimeout = 90_000;
+  server.headersTimeout = 15_000;
+  server.keepAliveTimeout = 5_000;
+  server.maxRequestsPerSocket = 1_000;
   server.on('error', () => {
     console.error('No se pudo iniciar el servidor HTTP.');
     runtime.close();

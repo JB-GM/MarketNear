@@ -80,8 +80,8 @@ test('autocontacto, perfil vacío, publicación cerrada, retirada e input se rec
     await request(h.app).post(path).expect(401);
     await request(h.app).post(path).set('Authorization', seller.header).expect(400);
     await request(h.app).post(path).set('Authorization', buyer.header).send({ sellerId: buyer.user.id }).expect(400);
-    await h.auth.requestOtp({ email: 'no-profile@example.com' });
-    const empty = await h.auth.verifyOtp({ email: 'no-profile@example.com', code: h.codes.get('no-profile@example.com')! });
+    await h.auth.register({ email: 'no-profile@example.com', password: 'Clave de pruebas 2026' });
+    const empty = await h.auth.verifyEmail({ email: 'no-profile@example.com', code: h.codes.get('no-profile@example.com')! });
     await request(h.app).post(path).set('Authorization', 'Bearer ' + empty.accessToken).expect(403);
     await request(h.app).patch('/api/listings/' + listingId).set('Authorization', seller.header).send({ status: 'cerrada' }).expect(200);
     await request(h.app).post(path).set('Authorization', buyer.header).expect(409);

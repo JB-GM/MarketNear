@@ -1,8 +1,26 @@
+Despliegue elegido: Render. Ver [guía de publicación](deploy/RENDER.md) y la plantilla render.yaml. La interfaz 0.3.0 fue revisada por el usuario. Los planes de pago siguen como Próximamente.
+
 # MarketNear
 Marketplace social hiperlocal para Huauchinango y Xicotepec, Puebla.
 Monorepo npm, TypeScript estricto y ESM; desarrollo con Spec Kit.
 
 ## Estado
+Preparación para hosting y mejora móvil (2026-12-01): configuración de producción
+HTTPS/CORS/proxy, registros sin datos sensibles, comprobación previa y herramientas
+de publicación/respaldo en [deploy](deploy/README.md). Android 0.2.0 incorpora
+catálogo con filtros, anuncios propios, tres fotos, cierre/retirada, reseñas y reportes.
+El despliegue público exige VPS, dominio y verificación del servidor; el APK interno
+de pruebas no sustituye una compilación de producción con HTTPS y firma propia.
+
+Actualización 2026-11-25: registro con correo y contraseña, confirmación de correo,
+acceso con contraseña y recuperación por código en web y Android. Las cuentas
+anteriores conservan su ID y pueden crear contraseña desde «Olvidé mi contraseña».
+La API anterior de acceso sin contraseña se retiró; actualizar los APK anteriores.
+Consulta [fase 011](specs/011-password-auth/spec.md),
+[contrato](specs/011-password-auth/contracts.md) y
+[guía de verificación](specs/011-password-auth/quickstart.md).
+
+Evidencia histórica de fases anteriores:
 Fases 1 a 5 implementadas y verificadas localmente:
 OTP, JWT, perfil, zonas, publicaciones, imágenes, feed, interacciones, chat de texto, reseñas y reportes.
 66 pruebas aprobadas (56 API + 10 web), más smoke API y smoke Vite/proxy por HTTP real.
@@ -25,7 +43,8 @@ Fase 3 incorpora multer, sharp, file-type y tipos multer; ya instalados en esta 
 Al copiar o restaurar el proyecto, npm ci usa el lockfile actualizado.
 
 ## Endpoints disponibles
-- POST /api/auth/request-otp y POST /api/auth/verify-otp.
+- POST /api/auth/register, POST /api/auth/verify-email, POST /api/auth/login.
+- POST /api/auth/forgot-password y POST /api/auth/reset-password.
 - GET /api/me y PATCH /api/me con JWT Bearer.
 - GET /api/zones público, sin coordenadas.
 - GET /health.

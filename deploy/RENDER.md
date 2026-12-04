@@ -66,3 +66,17 @@ El APK de pruebas 0.3.0 ya se instala directamente en Android ARM de 32/64 bits.
 - https://render.com/docs/disks
 - https://render.com/docs/free
 - https://expressjs.com/guide/behind-proxies/
+
+## Si falla el pre-deploy
+
+La compilación correcta no demuestra que Atlas o las variables de producción estén configurados. El pre-deploy informa primero `Configuración de preparación aprobada`, después `Conexión a MongoDB aprobada` y finalmente la preparación de índices/catálogo. Un fallo muestra la etapa y una explicación segura, sin URI, usuarios, contraseñas, documentos ni mensajes internos del driver.
+
+- **Configuración inválida**: revisar únicamente las variables nombradas en Render → Environment. `MONGODB_URI` debe incluir usuario de base de datos, contraseña codificada y nombre explícito de base, como `marketnear_prod`. `OTP_SECRET` y `JWT_SECRET` deben ser distintos, hexadecimales de al menos 64 caracteres; la contraseña SMTP es una contraseña de aplicación de Google.
+- **No se pudo establecer conexión**: comprobar que el clúster esté activo, el hostname/DNS y todos los rangos de salida del servicio Render en la lista de acceso de Atlas. Agregar únicamente la IP de la computadora de desarrollo no autoriza al servidor de Render.
+- **Autenticación rechazada**: usar un usuario de base de datos de Atlas, distinto de la cuenta de acceso a la web de Atlas. Revisar contraseña y authSource. Los caracteres reservados de la contraseña deben estar codificados para una URI.
+- **Permisos insuficientes**: revisar el rol de lectura/escritura y creación de colecciones/índices en la base de aplicación.
+- **Duplicados o índices incompatibles**: revisar la base existente y planificar la corrección. No borrar datos, colecciones o índices para saltar el error.
+
+Después de corregir las variables, usar **Manual Deploy → Deploy latest commit** para tomar también la mejora de diagnóstico. Los despliegues automáticos están desactivados en la plantilla. Si falla otra vez, compartir solo el mensaje seguro y la etapa; nunca valores de Environment ni cadenas de conexión.
+
+Referencias: https://www.mongodb.com/docs/atlas/troubleshoot-connection/ y https://render.com/docs/outbound-ip-addresses

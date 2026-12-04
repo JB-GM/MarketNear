@@ -1,3 +1,4 @@
+import { ConfigurationError } from './configuration-error.js';
 import { z } from 'zod';
 import { emailSchema } from '@marketnear/shared';
 import { isIP } from 'node:net';
@@ -72,6 +73,6 @@ const schema = z.object({
 export type Env = z.infer<typeof schema>;
 export function parseEnv(input: Record<string, unknown>): Env {
   const result = schema.safeParse(input);
-  if (!result.success) throw new Error('Configuración inválida: revisar .env, origen HTTPS, proxy, almacenamiento, secretos y SMTP.');
+  if (!result.success) throw new ConfigurationError(result.error.issues.map(issue => String(issue.path[0] ?? '')));
   return result.data;
 }

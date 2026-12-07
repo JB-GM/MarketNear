@@ -10,6 +10,8 @@ La carpeta `/var/data/marketnear/backups` retiene siete copias completas. Se res
 
 `scripts/collect-backups.ps1` descarga las copias por SSH/SFTP a `C:\Users\topix\OneDrive\MarketNear-Backups`, compara SHA256 con el origen y retiene hasta treinta archivos. Debe ejecutarse cada hora mediante el Programador de tareas, como el usuario actual sin privilegios elevados. Requiere la clave pública registrada en Render y el archivo `known_hosts` verificado contra la documentación oficial de Render. Nunca desactivar la comprobación de la clave del servidor.
 
+Después de registrar la clave pública en Render, ejecutar `scripts/register-backup-collector.ps1`. Primero exige una descarga real exitosa y después registra la tarea `MarketNear-Backups`, cada hora y al iniciar sesión, sin almacenar una contraseña de Windows.
+
 La copia local es externa a Render, pero **solo se actualiza mientras esta PC tiene conexión y la sesión/tarea están disponibles**. OneDrive requiere su cliente iniciado, espacio disponible y sincronización comprobada. Guardar archivos en una carpeta llamada OneDrive no demuestra que ya estén en la nube. Si la PC no estará disponible con regularidad, hace falta conectar un destino externo siempre activo; no se contrató uno de pago.
 
 ## Recuperación aislada

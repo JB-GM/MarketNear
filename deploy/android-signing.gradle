@@ -1,0 +1,17 @@
+// Loaded only for the private APK release build. Secrets come from the process.
+allprojects { project ->
+    project.afterEvaluate {
+        if (project.plugins.hasPlugin('com.android.application')) {
+            def android = project.extensions.getByName('android')
+            android.defaultConfig.externalNativeBuild.cmake.arguments.add('-DCMAKE_OBJECT_PATH_MAX=240')
+            def names = ['MARKETNEAR_KEYSTORE', 'MARKETNEAR_STORE_PASSWORD', 'MARKETNEAR_KEY_ALIAS', 'MARKETNEAR_KEY_PASSWORD']
+            names.each { if (!System.getenv(it)) throw new GradleException('Missing signing configuration: ' + it) }
+            def signing = android.signingConfigs.maybeCreate('marketnearRelease')
+            signing.storeFile = new File(System.getenv('MARKETNEAR_KEYSTORE'))
+            signing.storePassword = System.getenv('MARKETNEAR_STORE_PASSWORD')
+            signing.keyAlias = System.getenv('MARKETNEAR_KEY_ALIAS')
+            signing.keyPassword = System.getenv('MARKETNEAR_KEY_PASSWORD')
+            android.buildTypes.getByName('release').signingConfig = signing
+        }
+    }
+}

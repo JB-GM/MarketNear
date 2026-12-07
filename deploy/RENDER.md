@@ -53,6 +53,8 @@ Disk mount: /var/data/marketnear
 
 ## Respaldo y restauración en Render
 
+Para este lanzamiento se añadió un respaldo cifrado diario compatible con Atlas Free y el disco actual, sin contratar servicios nuevos: ver [BACKUPS.md](BACKUPS.md). Se activa con `BACKUP_PUBLIC_KEY`; solo la clave pública queda en Render. El recolector externo usa SSH y conserva las copias en esta PC. Su estado y la sincronización de OneDrive deben verificarse por separado. El procedimiento offline de los párrafos siguientes se conserva como alternativa histórica, no es el programador activo de Render.
+
 El timer systemd y `backup-job.sh` de la alternativa VPS **no funcionan como automatización de Render**. No se declara un cron que prometa respaldar un disco que no puede montar.
 
 Activar la política de copias de Atlas disponible en el plan contratado y conservar snapshots del disco de Render. Base y fotos deben recuperarse de un punto compatible: dos snapshots independientes no prueban consistencia. Antes de abrir al público, definir una ventana de mantenimiento sin escrituras y ensayar una copia conjunta y restauración en un entorno aislado. El script `deploy/backup.mjs` exige API detenida, Database Tools instaladas y un archivo de entorno protegido; no ejecutar una copia en caliente ignorando esa comprobación. La forma de obtener esa ventana y herramientas se confirma en el servicio real antes de aprobar los respaldos.

@@ -8,4 +8,9 @@ test('el selector de pruebas acepta HTTPS y rechaza HTTP público, rutas y crede
   for (const value of ['http://public.example', 'https://user:secret@api.example', 'https://api.example/api', 'https://api.example?token=secret', 'https://api.example#fragment', 'javascript:alert(1)']) assert.throws(() => testServerOrigin(value));
   assert.equal(androidConfig({ MARKETNEAR_ANDROID_TEST: '1' }).extra.internalTest, true);
   assert.equal(androidConfig({ EXPO_PUBLIC_API_URL: 'https://api.example' }).extra.internalTest, false);
+  const release = androidConfig({});
+  assert.equal(release.extra.apiOrigin, 'https://marketnear.onrender.com');
+  assert.equal(release.extra.internalTest, false);
+  assert.equal(release.android.package, 'com.marketnear.android');
+  assert.equal(release.plugins[0][1].android.usesCleartextTraffic, false);
 });

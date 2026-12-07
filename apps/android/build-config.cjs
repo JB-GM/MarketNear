@@ -1,6 +1,6 @@
 function androidConfig(env) {
   const internal = env.MARKETNEAR_ANDROID_TEST === '1';
-  const raw = env.EXPO_PUBLIC_API_URL || (internal ? 'http://127.0.0.1:3000' : '');
+  const raw = env.EXPO_PUBLIC_API_URL || (internal ? 'http://127.0.0.1:3000' : 'https://marketnear.onrender.com');
   let url;
   try { url = new URL(raw); } catch { throw new Error('Define EXPO_PUBLIC_API_URL.'); }
   if (url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
@@ -13,13 +13,13 @@ function androidConfig(env) {
   return {
     name: internal ? 'MarketNear Pruebas' : 'MarketNear',
     slug: 'marketnear',
-    version: '0.3.0',
+    version: '0.3.1',
     icon: './assets/brand-v1/app-icon.png',
     platforms: ['android'],
     orientation: 'portrait',
     android: {
       package: internal ? 'com.marketnear.android.test' : 'com.marketnear.android',
-      versionCode: 6, allowBackup: false, softwareKeyboardLayoutMode: 'resize',
+      versionCode: 7, allowBackup: false, softwareKeyboardLayoutMode: 'resize',
       adaptiveIcon: { foregroundImage: './assets/brand-v1/adaptive-foreground.png', backgroundColor: '#f2f7fd' },
     },
     extra: { apiOrigin: url.origin, internalTest: internal },

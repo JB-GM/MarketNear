@@ -1,5 +1,5 @@
 import Constants from 'expo-constants';
-import { Text, View } from 'react-native';
+import { Linking, Text, View } from 'react-native';
 import { Button, Choice, Notice, Screen } from './ui';
 import { BrandMark } from './brand';
 import { useTheme, type ThemePreference } from './theme';
@@ -19,7 +19,7 @@ export function Settings({ back, configureServer }: { back: () => void; configur
       <Text style={styles.label}>¿No recibiste tu código?</Text><Text style={styles.sub}>Revisa spam y que el correo esté bien escrito. Espera el tiempo indicado antes de solicitar otro código.</Text>
       <Text style={styles.label}>¿Olvidaste tu contraseña?</Text><Text style={styles.sub}>Cierra sesión y elige «Olvidé mi contraseña» en el acceso.</Text>
       <Text style={styles.label}>¿Tienes un problema con un anuncio?</Text><Text style={styles.sub}>Abre la publicación y usa la opción de reportar. Para acordar una entrega, conversa directamente con quien publica.</Text>
-      <Text style={styles.badge}>Contacto de atención: próximamente</Text><Text style={styles.sub}>El canal de atención al cliente aún no está habilitado.</Text>
+      <Text style={styles.label}>Contacto de soporte</Text><Text style={styles.sub}>correogenenal@gmail.com</Text><Button title="Escribir a soporte" secondary onPress={() => { void Linking.openURL('mailto:correogenenal@gmail.com?subject=Soporte%20MarketNear').catch(() => {}); }}/>
     </View>
     <View style={styles.card}><View style={styles.row}><BrandMark size={56}/><View style={{ flex: 1 }}><Text style={styles.label}>Acerca de MarketNear</Text><Text style={styles.sub}>Versión {Constants.expoConfig?.version ?? '0.3.0'} · Android</Text></View></View><Text style={styles.sub}>Un mercado local para encontrar productos y servicios, compartir oportunidades y conectar con personas de tu comunidad.</Text><Text style={styles.sub}>Tu ubicación se representa por zonas aproximadas. No compartas contraseñas ni códigos de verificación.</Text></View>
     {configureServer && <View style={styles.card}><Text style={styles.label}>Versión de pruebas</Text><Text style={styles.sub}>Conecta este dispositivo al servidor indicado por el responsable de las pruebas. Al cambiarlo se cerrará tu sesión.</Text><Button title="Servidor de pruebas" secondary onPress={configureServer}/></View>}

@@ -26,6 +26,7 @@
     "test:android:smoke": "tsx apps/android/tests/http-smoke.ts",
     "check:production": "node apps/api/dist/scripts/check-production.js",
     "check:live": "node deploy/check-live.mjs",
+    "test:snapshot": "node deploy/tests/snapshot.integration.mjs",
     "release:prepare": "node deploy/prepare-release.mjs",
     "test:deploy": "node --test deploy/tests/*.test.mjs",
     "test:backup": "tsx apps/api/tests/backups-smoke.ts"

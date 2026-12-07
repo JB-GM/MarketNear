@@ -1,8 +1,12 @@
 # MarketNear — Publicación inicial en Render
 
-Esta es la ruta de despliegue elegida. La interfaz 0.3.0 de web y Android fue revisada y aprobada por el usuario. Los planes continúan como Próximamente, sin cobros. No hay infraestructura pública creada desde esta sesión.
+Esta es la ruta de despliegue elegida. La interfaz 0.3.0 de web y Android fue revisada y aprobada por el usuario. Los planes continúan como Próximamente, sin cobros. El servicio está publicado en https://marketnear.onrender.com; la preparación del lanzamiento se registra en `specs/017-production-launch`.
 
 ## Arquitectura de esta entrega
+
+Estado comprobado el 2026-12-07: Render Starter con un disco de 10 GB, una instancia en Oregón y Atlas Free en un proyecto separado MarketNear. Base `marketnear`, usuario limitado a lectura/escritura de esa base y ese clúster. Atlas permite los rangos de salida del servicio, sin acceso global. El pre-deploy, autenticación SMTP, almacenamiento y `/ready` aprobaron. No se han contratado recursos adicionales de pago. La base gratuita todavía necesita una estrategia de respaldo externo y restauración ensayada antes del lanzamiento.
+
+Comprobación pública de solo lectura: `npm run check:live` (o `npm run check:live -- --origin https://DOMINIO_REAL`). Verifica HTTPS, readiness, recursos, cabeceras, CORS, autorización y archivos privados; no sustituye pruebas de correo, cuentas, fotos, chat ni respaldo. Para Postman: `postman request https://marketnear.onrender.com/ready --script-post-request @deploy/postman-ready.js --no-report-events --timeout 15000`.
 
 Un servicio **Web Service de pago** sirve la web compilada, `/api`, `/uploads`, `/health` y `/ready` bajo una sola URL HTTPS. MongoDB se conecta a Atlas con autenticación. El disco de 10 GB se monta en `/var/data/marketnear` y las fotos se guardan en su subdirectorio `uploads`. Inicialmente solo una instancia: cuotas y serialización del chat siguen siendo locales al proceso.
 

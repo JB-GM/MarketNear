@@ -1,4 +1,4 @@
-Despliegue elegido: Render. Ver [guía de publicación](deploy/RENDER.md) y la plantilla render.yaml. La interfaz 0.3.0 fue revisada por el usuario. Los planes de pago siguen como Próximamente.
+Despliegue activo: https://marketnear.onrender.com (Render + Atlas). Ver [guía de publicación](deploy/RENDER.md) y [preparación del lanzamiento](specs/017-production-launch/spec.md). Comprobar el servicio con `npm run check:live`. La interfaz 0.3.0 fue revisada por el usuario. Los planes de pago siguen como Próximamente.
 
 # MarketNear
 Marketplace social hiperlocal para Huauchinango y Xicotepec, Puebla.

@@ -1,12 +1,12 @@
 import { useTheme } from './theme';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, FlatList, Image, Modal, Pressable, Text, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
+import { Alert, FlatList, Image, Modal, Pressable, Text, TextInput, View } from 'react-native';
 import { z } from 'zod';
 import { CATEGORIES, DISTANCE_BUCKETS, REPORT_REASONS, listingFeedResponseSchema, listingResponseSchema,
   interactionResponseSchema, reportResponseSchema, type PublicListing, type PublicUser, type PublicInteraction } from '@marketnear/shared';
 import type { Api } from './api';
 import { useResource, useTask } from './hooks';
-import { Button, Choice, EmptyState, Field, Loading, Notice, Screen} from './ui';
+import { Button, Choice, EmptyState, Loading, Notice, Screen} from './ui';
 import { emptyFilters, feedPath, type CatalogFilters } from './catalog-query';
 import { SellerReviews } from './Reviews';
 
@@ -25,15 +25,32 @@ export function Explore({ api, open, create, mine = false }: { api: Api; open: (
   const path = feedPath(query, mine, filters);
   const count = Object.values(filters).filter(Boolean).length;
   const filter = (key: keyof CatalogFilters) => (value: string) => setDraft(current => ({ ...current, [key]: value }));
-  return <View style={styles.root}>
-    <View style={{ padding: 20, paddingBottom: 12, gap: 12 }}>
-      <View style={{ backgroundColor: '#184b92', borderRadius: 26, padding: 22, gap: 10 }}><Text style={[styles.badge, { backgroundColor: '#d5f5e8', color: '#155440' }]}>TU MERCADO LOCAL</Text><Text accessibilityRole="header" style={[styles.title, { color: '#ffffff', fontSize: 30 }]}>{mine ? 'Tus publicaciones' : 'Cerca de ti'}</Text>
-      <Text style={[styles.sub, { color: '#e1eeff' }]}>{mine ? 'Administra lo que compartes con tu comunidad.' : 'Descubre algo especial. Comparte una nueva oportunidad.'}</Text></View>
-      <Field label="Buscar publicaciones" placeholder="¿Qué estás buscando?" value={search} onChangeText={setSearch} maxLength={80} returnKeyType="search" onSubmitEditing={() => setQuery(search.trim())}/>
-      <View style={styles.row}><Button title="Buscar" onPress={() => setQuery(search.trim())}/><Button title={count ? 'Filtros · ' + count : 'Filtros'} secondary onPress={() => { setDraft(filters); setShowFilters(true); }}/><Button title="Publicar" secondary onPress={create}/></View>
-      {!!query && <Pressable accessibilityRole="button" onPress={() => { setSearch(''); setQuery(''); }} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: colors.blue }}>Borrar búsqueda: {query}</Text></Pressable>}
+  const searchNow = () => setQuery(search.trim());
+  const header = <View testID="catalog-controls" style={{ gap: 12, paddingTop: 4, paddingBottom: 4 }}>
+    <View style={[styles.row, { flexWrap: 'nowrap', alignItems: 'center', justifyContent: 'space-between' }]}>
+      <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+        <Text accessibilityRole="header" style={[styles.title, { fontSize: 24, lineHeight: 30 }]}>{mine ? 'Tus publicaciones' : 'Cerca de ti'}</Text>
+        <Text style={[styles.sub, { fontSize: 13, lineHeight: 19 }]}>{mine ? 'Administra tus anuncios.' : 'Encuentra algo cerca.'}</Text>
+      </View>
+      <Pressable accessibilityRole="button" accessibilityLabel="Publicar" onPress={create} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 14, backgroundColor: colors.tonal }}>
+        <Text style={{ color: colors.blue, fontWeight: '700', fontSize: 14 }}>+ Publicar</Text>
+      </Pressable>
     </View>
-    <FeedPage key={path} api={api} path={path} mine={mine} open={open} create={create}/>
+    <View style={[styles.row, { flexWrap: 'nowrap', gap: 8 }]}>
+      <TextInput accessibilityLabel="Buscar publicaciones" placeholder="Buscar publicaciones" value={search} onChangeText={setSearch} maxLength={80}
+        returnKeyType="search" onSubmitEditing={searchNow} selectionColor={colors.blue} placeholderTextColor={colors.muted}
+        style={[styles.input, { flex: 1, minWidth: 0, minHeight: 48, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15 }]}/>
+      <Pressable accessibilityRole="button" accessibilityLabel="Buscar" onPress={searchNow} style={{ minHeight: 48, paddingHorizontal: 10, justifyContent: 'center', borderRadius: 14, backgroundColor: colors.blue }}>
+        <Text style={[styles.buttonText, { fontSize: 13 }]}>Buscar</Text>
+      </Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel={count ? 'Filtros · ' + count : 'Filtros'} onPress={() => { setDraft(filters); setShowFilters(true); }} style={{ minHeight: 48, paddingHorizontal: 10, justifyContent: 'center', borderRadius: 14, backgroundColor: colors.tonal }}>
+        <Text style={{ color: colors.blue, fontSize: 13, fontWeight: '700' }}>{count ? 'Filtros · ' + count : 'Filtros'}</Text>
+      </Pressable>
+    </View>
+    {!!query && <Pressable accessibilityRole="button" onPress={() => { setSearch(''); setQuery(''); }} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: colors.blue }}>Borrar búsqueda: {query}</Text></Pressable>}
+  </View>;
+  return <View style={styles.root}>
+    <FeedPage key={path} api={api} path={path} mine={mine} open={open} create={create} header={header}/>
     <Modal visible={showFilters} animationType="slide" onRequestClose={() => setShowFilters(false)}>
       <Screen title="Encuentra lo que buscas" subtitle="Ajusta los filtros y aplícalos cuando termines.">
         <Choice label="Tipo" value={draft.type} onChange={filter('type')} choices={[{ value: '', label: 'Todos' }, { value: 'articulo', label: 'Artículos' }, { value: 'servicio', label: 'Servicios' }]}/>
@@ -46,7 +63,7 @@ export function Explore({ api, open, create, mine = false }: { api: Api; open: (
     </Modal>
   </View>;
 }
-function FeedPage({ api, path, mine, open, create }: { api: Api; path: string; mine: boolean; open: (id: string) => void; create: () => void }) {
+function FeedPage({ api, path, mine, open, create, header }: { api: Api; path: string; mine: boolean; open: (id: string) => void; create: () => void; header: ReactElement }) {
   const { colors, styles } = useTheme();
   const load = useResource(useCallback(signal => api.request(path, listingFeedResponseSchema, { signal }), [api, path]));
   const [items, setItems] = useState<PublicListing[]>([]), [cursor, setCursor] = useState<string | null>(null);
@@ -54,12 +71,10 @@ function FeedPage({ api, path, mine, open, create }: { api: Api; path: string; m
   useEffect(() => { if (load.data) { setItems(load.data.items); setCursor(load.data.nextCursor); } }, [load.data]);
   useEffect(() => () => { generation.current++; }, []);
   const refresh = () => { generation.current++; load.reload(); };
-  if (load.loading) return <Loading/>;
-  if (!load.data) return <View style={styles.content}><Notice text={load.error}/><Button title="Reintentar" onPress={refresh}/></View>;
-  return <FlatList data={items} keyExtractor={item => item.id} contentContainerStyle={[styles.content, { paddingTop: 4 }]} keyboardDismissMode="on-drag"
+  return <FlatList testID="catalog-feed" style={{ flex: 1 }} data={items} keyExtractor={item => item.id} contentContainerStyle={[styles.content, { padding: 16, paddingTop: 12 }]} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
     refreshing={load.refreshing} onRefresh={refresh}
-    ListHeaderComponent={<Notice text={load.error}/>}
-    ListEmptyComponent={<EmptyState title={mine ? 'Tu próximo anuncio empieza aquí' : 'Todavía no hay resultados'} text={mine ? 'Publica un artículo o servicio para que otras personas puedan encontrarte.' : 'Prueba otra búsqueda o amplía los filtros para ver más opciones.'}>{mine && <Button title="Crear publicación" onPress={create}/>}</EmptyState>}
+    ListHeaderComponent={<View style={{ gap: 12 }}>{header}<Notice text={load.error}/></View>}
+    ListEmptyComponent={load.loading ? <Loading/> : !load.data ? <Button title="Reintentar" onPress={refresh}/> : <EmptyState title={mine ? 'Tu próximo anuncio empieza aquí' : 'Todavía no hay resultados'} text={mine ? 'Publica un artículo o servicio para que otras personas puedan encontrarte.' : 'Prueba otra búsqueda o amplía los filtros para ver más opciones.'}>{mine && <Button title="Crear publicación" onPress={create}/>}</EmptyState>}
     ListFooterComponent={<View style={{ gap: 8, paddingBottom: 12 }}><Notice text={more.error}/>{cursor && <Button title={more.busy ? 'Cargando…' : 'Ver más publicaciones'} secondary disabled={more.busy || load.refreshing} onPress={() => void more.run(async () => {
       const current = generation.current;
       const page = await api.request(path + '&cursor=' + encodeURIComponent(cursor), listingFeedResponseSchema);

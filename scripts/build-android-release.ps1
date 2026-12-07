@@ -41,7 +41,9 @@ try {
     } finally { Pop-Location }
     $taskOutput = Join-Path $taskRoot 'outputs'
     New-Item -ItemType Directory -Path $taskOutput -Force | Out-Null
-    $taskApk = Join-Path $taskOutput 'MarketNear-Android-0.3.1.apk'
+    $taskConfig = Get-Content -LiteralPath (Join-Path $taskRoot 'apps\android\build-config.cjs') -Raw
+    if ($taskConfig -notmatch "version: '([0-9]+\.[0-9]+\.[0-9]+)'") { throw 'Versión Android inválida.' }
+    $taskApk = Join-Path $taskOutput ('MarketNear-Android-' + $Matches[1] + '.apk')
     Copy-Item -LiteralPath (Join-Path $taskRoot 'apps\android\android\app\build\outputs\apk\release\app-release.apk') -Destination $taskApk
     Get-FileHash -LiteralPath $taskApk -Algorithm SHA256 | Select-Object Hash, Path
 } finally {

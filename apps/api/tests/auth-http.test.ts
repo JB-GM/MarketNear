@@ -43,6 +43,9 @@ test('entradas estrictas, NoSQL, CORS, JSON y límites de cuerpo', async () => {
     const missing = await request(isolated.app).get('/missing').expect(404);
     assert.equal(missing.body.error.code, 'NOT_FOUND');
     assert.ok(missing.headers['x-content-type-options']);
+    const csp = String(missing.headers['content-security-policy']);
+    assert.match(csp, /img-src 'self' data: blob:/);
+    assert.match(csp, /script-src 'self'/);
   } finally { await isolated.close(); }
 });
 

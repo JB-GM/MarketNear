@@ -50,7 +50,8 @@ export function createApp(options: {
   app.disable('x-powered-by');
   app.set('trust proxy', config.TRUST_PROXY);
   app.use(requestContext(config.NODE_ENV === 'production', options.requestLogger));
-  app.use(helmet());
+  // blob: permite la vista previa local de fotos elegidas (URL.createObjectURL) antes de publicarlas.
+  app.use(helmet({ contentSecurityPolicy: { directives: { imgSrc: ["'self'", 'data:', 'blob:'] } } }));
   app.use('/api', (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
   app.use(cors({
     origin(origin, callback) {

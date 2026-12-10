@@ -284,3 +284,27 @@ test('UI con API/Mongo reales: dos cuentas, foto/edición, chat/borrado, complet
     await h.close();
   }
 });
+
+test('políticas legales: rutas públicas sin sesión, enlaces desde el registro y conteo de reseñas en singular', async () => {
+  const { parseRoute } = await import('../src/lib/routes.js');
+  const { reviewCountLabel } = await import('../src/pages/Reviews.js');
+  assert.deepEqual(parseRoute('#/privacidad'), { name: 'privacy' });
+  assert.deepEqual(parseRoute('#/terminos'), { name: 'terms' });
+  assert.equal(reviewCountLabel(1), '1 reseña recibida');
+  assert.equal(reviewCountLabel(0), '0 reseñas recibidas');
+  assert.equal(reviewCountLabel(3), '3 reseñas recibidas');
+  const session = new SessionStore(dom.window.sessionStorage);
+  const api = new ApiClient(session, async () => { throw new Error('sin red'); });
+  dom.window.location.hash = '#/privacidad';
+  const view = render(<App session={session} client={api}/>);
+  assert.ok(view.getByRole('heading', { name: 'Aviso de privacidad' }));
+  assert.ok(view.getByText(/no usamos GPS/));
+  await act(async () => { dom.window.location.hash = '#/terminos'; dom.window.dispatchEvent(new dom.window.HashChangeEvent('hashchange')); });
+  await waitFor(() => assert.ok(view.getByRole('heading', { name: 'Términos y condiciones' })));
+  fireEvent.click(view.getByRole('button', { name: '← Volver' }));
+  await act(async () => { dom.window.dispatchEvent(new dom.window.HashChangeEvent('hashchange')); });
+  await waitFor(() => assert.ok(view.getByRole('button', { name: 'Crear cuenta' })));
+  fireEvent.click(view.getByRole('button', { name: 'Crear cuenta' }));
+  const consent = view.getByText(/Al crear tu cuenta aceptas/);
+  assert.equal(consent.querySelector('a[href="#/privacidad"]')?.getAttribute('target'), '_blank');
+});

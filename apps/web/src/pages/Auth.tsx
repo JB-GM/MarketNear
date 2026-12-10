@@ -58,6 +58,7 @@ export function Auth({ api }: { api: ApiClient }) {
       {needsCode && <label>Código de 6 dígitos<input autoFocus className="otp-input" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" required maxLength={6} value={code} onChange={e => setCode(e.target.value)} disabled={task.busy}/></label>}
       {needsPassword && <label>{mode === 'reset' ? 'Nueva contraseña' : 'Contraseña'}<input type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required minLength={mode === 'login' ? 1 : 12} maxLength={128} value={password} onChange={e => setPassword(e.target.value)} disabled={task.busy}/></label>}
       {(mode === 'register' || mode === 'reset') && <label>Confirmar contraseña<input type="password" autoComplete="new-password" required minLength={12} maxLength={128} value={confirm} onChange={e => setConfirm(e.target.value)} disabled={task.busy}/></label>}
+      {mode === 'register' && <p className="legal-consent">Al crear tu cuenta aceptas los <a href="#/terminos" target="_blank" rel="noopener">Términos y condiciones</a> y el <a href="#/privacidad" target="_blank" rel="noopener">Aviso de privacidad</a>.</p>}
       <div id="auth-feedback"><Feedback error={task.error} success={task.success}/></div>
       <button className="button wide" disabled={task.busy}>{task.busy ? 'Un momento…' : buttons[mode]}<Icon name="arrow"/></button>
     </form>
@@ -67,5 +68,6 @@ export function Auth({ api }: { api: ApiClient }) {
       {mode !== 'login' && <button className="text-button" disabled={task.busy} onClick={() => changeMode('login')}>Volver a iniciar sesión</button>}
     </div>
     <div className="privacy-note"><Icon name="leaf"/><p>Tu zona, sin compartir tu ubicación exacta.<br/>Sin GPS. Tú eliges dónde conectar.</p></div>
+    <p className="auth-legal"><a href="#/privacidad">Aviso de privacidad</a> · <a href="#/terminos">Términos y condiciones</a></p>
   </div><p className="auth-location">Una comunidad. Muchas posibilidades.</p></section></div>;
 }

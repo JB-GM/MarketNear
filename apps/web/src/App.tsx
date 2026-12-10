@@ -14,6 +14,7 @@ import { Listing } from './pages/Listing.js';
 import { ListingForm } from './pages/ListingForm.js';
 import { Chats, Chat } from './pages/Chats.js';
 import { Reviews } from './pages/Reviews.js';
+import { Legal } from './pages/Legal.js';
 
 export function App({ session: provided, client }: { session?: SessionStore | undefined; client?: ApiClient | undefined }) {
   return <ThemeProvider><AppSession session={provided} client={client}/></ThemeProvider>;
@@ -23,6 +24,10 @@ function AppSession({ session: provided, client }: { session?: SessionStore | un
   const [session] = useState(() => provided ?? new SessionStore());
   const api = useMemo(() => client ?? new ApiClient(session), [client, session]);
   const token = useSyncExternalStore(session.subscribe, session.snapshot);
+  const [publicHash, setPublicHash] = useState(window.location.hash);
+  useEffect(() => { const change = () => setPublicHash(window.location.hash); window.addEventListener('hashchange', change); return () => window.removeEventListener('hashchange', change); }, []);
+  const publicRoute = parseRoute(publicHash).name;
+  if (!token && (publicRoute === 'privacy' || publicRoute === 'terms')) return <main className="public-settings"><Legal doc={publicRoute} back={() => { window.location.hash = showSettings ? '/ajustes' : ''; }}/></main>;
   if (showSettings) return <main className="public-settings"><Settings back={() => setShowSettings(false)}/></main>;
   return token ? <Authenticated key={token} api={api} token={token}/> : <><Auth api={api}/><button className="public-settings-link" onClick={() => setShowSettings(true)}>Ajustes y ayuda</button></>;
 }
@@ -48,7 +53,7 @@ function Shell({ user, zones, logout }: { user: PublicUser; zones: PublicZone[];
   useEffect(() => { const change = () => setHash(window.location.hash); window.addEventListener('hashchange', change); return () => window.removeEventListener('hashchange', change); }, []);
   useEffect(() => { main.current?.focus(); window.scrollTo?.({ top: 0 }); }, [hash]);
   const complete = Boolean(user.name && user.zoneId);
-  const route: Route = complete || parseRoute(hash).name === 'settings' ? parseRoute(hash) : { name: 'profile' };
+  const route: Route = complete || ['settings', 'privacy', 'terms'].includes(parseRoute(hash).name) ? parseRoute(hash) : { name: 'profile' };
   const nav = [
     { href: 'explorar', name: 'feed', label: 'Explorar', icon: 'grid' as const },
     { href: 'mis-publicaciones', name: 'mine', label: 'Mis publicaciones', icon: 'bag' as const },
@@ -59,6 +64,8 @@ function Shell({ user, zones, logout }: { user: PublicUser; zones: PublicZone[];
   let page;
   switch (route.name) {
     case 'settings': page = <Settings/>; break;
+    case 'privacy': page = <Legal doc="privacy"/>; break;
+    case 'terms': page = <Legal doc="terms"/>; break;
     case 'profile': page = <Profile/>; break;
     case 'feed': page = <Feed initialSearch={params.get('q') ?? ''} initialCategory={params.get('category') ?? ''}/>; break;
     case 'mine': page = <Feed mine/>; break;
@@ -89,7 +96,7 @@ function Shell({ user, zones, logout }: { user: PublicUser; zones: PublicZone[];
     <div className="workspace">
       <header className="topbar"><a href="#/explorar" className="mobile-brand" aria-label="MarketNear, inicio"><Brand/></a>{complete && <form className="global-search" role="search" onSubmit={searchMarket}><Icon name="search"/><label className="sr-only" htmlFor="market-search">Buscar en MarketNear</label><input id="market-search" type="search" placeholder="Buscar productos, servicios y más…" maxLength={80} value={search} onChange={event => setSearch(event.target.value)}/><button type="submit" aria-label="Buscar en todo el mercado"><Icon name="arrow"/></button></form>}<div className="topbar-user"><a className="settings-shortcut" href="#/ajustes" aria-label="Ajustes y ayuda"><Icon name="sliders"/></a><a className="zone-pill" href="#/perfil"><Icon name="pin" size={16}/><span>{zones.find(zone => zone.id === user.zoneId)?.name ?? 'Elige tu zona'}</span></a>{complete && <a className="header-messages" href="#/chats" aria-label="Abrir mis chats"><Icon name="chat"/></a>}<a className="avatar" href="#/perfil" aria-label="Mi perfil">{(user.name ?? user.email).slice(0, 1).toUpperCase()}</a></div></header>
       <main ref={main} id="contenido" tabIndex={-1} key={hash + ':' + complete}>{page}</main>
-      <footer className="site-footer"><span>MarketNear</span><span>Conecta cerca. Comparte mejor.</span><span>Puebla, México</span></footer>
+      <footer className="site-footer"><span>MarketNear</span><span>Conecta cerca. Comparte mejor.</span><span className="footer-legal"><a href="#/privacidad">Privacidad</a><a href="#/terminos">Términos</a><span>Puebla, México</span></span></footer>
     </div>
     {complete && <nav className="mobile-nav" aria-label="Navegación móvil">
       {[nav[0]!, { ...nav[1]!, label: 'Mis anuncios' }, { href: 'publicar', name: 'create', label: 'Publicar', icon: 'plus' as const }, nav[2]!, { ...nav[3]!, label: 'Perfil' }].map(item => (

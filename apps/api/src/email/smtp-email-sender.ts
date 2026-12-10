@@ -1,8 +1,9 @@
 import nodemailer from 'nodemailer';
 import type { EmailSender } from './email-sender.js';
+import { renderOtpEmail, type OtpPurpose } from './email-template.js';
 export class SmtpEmailSender implements EmailSender {
   private readonly transport;
-  constructor(private readonly user: string, password: string) {
+  constructor(private readonly user: string, password: string, private readonly origin?: string) {
     this.transport = nodemailer.createTransport({
       service: 'gmail', auth: { user, pass: password },
       connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 15_000,
@@ -10,12 +11,11 @@ export class SmtpEmailSender implements EmailSender {
     });
   }
   async verify(): Promise<void> { await this.transport.verify(); }
-  async sendOtp(email: string, code: string, purpose: 'verify-email' | 'reset-password' = 'verify-email'): Promise<void> {
+  async sendOtp(email: string, code: string, purpose: OtpPurpose = 'verify-email'): Promise<void> {
+    const message = renderOtpEmail(code, purpose, this.origin);
     await this.transport.sendMail({
-      from: this.user, to: email, subject: purpose === 'verify-email' ? 'Confirma tu correo en MarketNear' : 'Restablece tu contraseña de MarketNear',
-      text: (purpose === 'verify-email' ? 'Tu código para confirmar tu correo es ' : 'Tu código para establecer una nueva contraseña es ')
-        + code + '. Vence en 10 minutos. No lo compartas. Si no lo solicitaste, ignora este mensaje.',
+      from: { name: 'MarketNear', address: this.user }, to: email,
+      subject: message.subject, text: message.text, html: message.html,
     });
   }
 }
-

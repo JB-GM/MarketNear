@@ -25,8 +25,8 @@ const paths: Record<IconName, ReactNode> = {
   sliders: <><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="8" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="19" r="2"/></>,
   send: <path d="m22 2-7 20-4-9-9-4 20-7ZM11 13l5-5"/>,
 };
-export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
+export function Icon({ name, size = 20, filled = false }: { name: IconName; size?: number; filled?: boolean }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
 const brandLogo = new URL('./assets/brand.png', import.meta.url).href;
 export function Brand() { return <span className="brand"><span className="brand-mark"><img src={brandLogo} alt=""/></span>Market<span>Near</span></span>; }

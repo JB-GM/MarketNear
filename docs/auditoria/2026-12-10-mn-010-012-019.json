@@ -1,0 +1,126 @@
+{
+  "fecha": "2026-12-10T06:58:45.901Z",
+  "sistema": "https://marketnear.onrender.com",
+  "MN019": {
+    "camposProhibidosEnFeed": [],
+    "camposProhibidosEnDetalle": [],
+    "camposProhibidosFeedJob": [],
+    "clavesDeUnaTarjeta": [
+      "category",
+      "createdAt",
+      "description",
+      "distanceBucket",
+      "id",
+      "images",
+      "price",
+      "sellerId",
+      "sellerName",
+      "status",
+      "title",
+      "type",
+      "zoneName"
+    ],
+    "ejemplosJuanPablo_Necaxa": [
+      {
+        "titulo": "Reparación de celulares y tablets",
+        "zona": "Necaxa",
+        "distancia": "<1km"
+      },
+      {
+        "titulo": "Pan de elote casero",
+        "zona": "Necaxa",
+        "distancia": "<1km"
+      },
+      {
+        "titulo": "Motoneta Italika 150 cc",
+        "zona": "Xicotepec Centro",
+        "distancia": ">6km"
+      },
+      {
+        "titulo": "Audífonos Bose con estuche",
+        "zona": "Huauchinango Centro",
+        "distancia": ">6km"
+      },
+      {
+        "titulo": "Chamarra de mezclilla talla M",
+        "zona": "Tenango de las Flores",
+        "distancia": "3-6km"
+      },
+      {
+        "titulo": "Laptop ThinkPad 14\" con cargador",
+        "zona": "Huauchinango Centro",
+        "distancia": ">6km"
+      },
+      {
+        "titulo": "Bicicleta de montaña rodada 26",
+        "zona": "Huauchinango Centro",
+        "distancia": ">6km"
+      }
+    ],
+    "ejemplosJob_HuauchinangoCentro": [
+      {
+        "titulo": "Reparación de celulares y tablets",
+        "zona": "Necaxa",
+        "distancia": ">6km"
+      },
+      {
+        "titulo": "Pan de elote casero",
+        "zona": "Necaxa",
+        "distancia": ">6km"
+      },
+      {
+        "titulo": "Motoneta Italika 150 cc",
+        "zona": "Xicotepec Centro",
+        "distancia": ">6km"
+      },
+      {
+        "titulo": "Audífonos Bose con estuche",
+        "zona": "Huauchinango Centro",
+        "distancia": "<1km"
+      },
+      {
+        "titulo": "Chamarra de mezclilla talla M",
+        "zona": "Tenango de las Flores",
+        "distancia": "3-6km"
+      },
+      {
+        "titulo": "Laptop ThinkPad 14\" con cargador",
+        "zona": "Huauchinango Centro",
+        "distancia": "<1km"
+      },
+      {
+        "titulo": "Bicicleta de montaña rodada 26",
+        "zona": "Huauchinango Centro",
+        "distancia": "<1km"
+      }
+    ]
+  },
+  "MN010": {
+    "rechazos": {
+      "título de 2 caracteres": 400,
+      "título de 81 caracteres": 400,
+      "descripción de 9 caracteres": 400,
+      "descripción de 1001 caracteres": 400,
+      "precio negativo": 400,
+      "precio no numérico": 400,
+      "categoría inexistente": 400,
+      "zona inexistente": 400,
+      "campo extra no permitido": 400,
+      "sin sesión": 401
+    },
+    "publicacionesAntes": 4,
+    "publicacionesDespues": 4,
+    "publicacionGuardadaVistaPorOtraCuenta": {
+      "titulo": "Bicicleta de montaña rodada 26",
+      "precio": 3200
+    }
+  },
+  "MN012": {
+    "tituloOriginal": "Bicicleta de montaña rodada 26",
+    "tituloEditado": "Bicicleta de montaña rodada 26 (editado)",
+    "leidoDesdeOtraCuenta": "Bicicleta de montaña rodada 26 (editado)",
+    "persiste": true,
+    "edicionPorOtraCuenta": 403,
+    "restaurado": true
+  }
+}

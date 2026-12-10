@@ -13,13 +13,13 @@ function androidConfig(env) {
   return {
     name: internal ? 'MarketNear Pruebas' : 'MarketNear',
     slug: 'marketnear',
-    version: '0.3.2',
+    version: '0.3.3',
     icon: './assets/brand-v1/app-icon.png',
     platforms: ['android'],
     orientation: 'portrait',
     android: {
       package: internal ? 'com.marketnear.android.test' : 'com.marketnear.android',
-      versionCode: 8, allowBackup: false, softwareKeyboardLayoutMode: 'resize',
+      versionCode: 9, allowBackup: false, softwareKeyboardLayoutMode: 'resize',
       adaptiveIcon: { foregroundImage: './assets/brand-v1/adaptive-foreground.png', backgroundColor: '#f2f7fd' },
     },
     extra: { apiOrigin: url.origin, internalTest: internal },

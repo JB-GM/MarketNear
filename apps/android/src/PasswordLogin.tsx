@@ -7,6 +7,7 @@ import { type Api, validated } from './api';
 import { useTask } from './hooks';
 import { BrandMark } from './brand';
 import { Button, Field, PasswordField, Notice, Screen} from './ui';
+import { openLegal } from './legal';
 
 type Mode = 'login' | 'register' | 'verify' | 'forgot' | 'reset';
 export function Login({ api, onLogin, initialMessage = '' }: { api: Api; onLogin: (token: string) => Promise<void>; initialMessage?: string }) {
@@ -54,6 +55,7 @@ export function Login({ api, onLogin, initialMessage = '' }: { api: Api; onLogin
       : <Field label="Correo electrónico" autoCapitalize="none" autoComplete="email" keyboardType="email-address" value={email} onChangeText={setEmail} editable={!task.busy}/>}
     {(mode === 'login' || mode === 'register' || mode === 'reset') && <PasswordField label={mode === 'reset' ? 'Nueva contraseña' : 'Contraseña'} autoCapitalize="none" autoCorrect={false} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} maxLength={128} value={password} onChangeText={setPassword} editable={!task.busy}/>}
     {(mode === 'register' || mode === 'reset') && <PasswordField label="Confirmar contraseña" autoCapitalize="none" autoCorrect={false} autoComplete="new-password" maxLength={128} value={confirm} onChangeText={setConfirm} editable={!task.busy}/>}
+    {mode === 'register' && <Text style={styles.sub}>Al crear tu cuenta aceptas los <Text accessibilityRole="link" style={{ color: colors.blue, textDecorationLine: 'underline' }} onPress={() => openLegal('terminos')}>Términos y condiciones</Text> y el <Text accessibilityRole="link" style={{ color: colors.blue, textDecorationLine: 'underline' }} onPress={() => openLegal('privacidad')}>Aviso de privacidad</Text>.</Text>}
     <Notice text={task.error}/>{!!message && <Text accessibilityLiveRegion="polite" style={styles.sub}>{message}</Text>}
     <Button title={task.busy ? 'Un momento…' : labels[mode]} disabled={task.busy} onPress={() => void task.run(submit)}/>
     {needsCode && <Button title={remaining > 0 ? 'Reenviar en ' + remaining + ' s' : 'Reenviar código'} secondary disabled={task.busy || remaining > 0} onPress={() => void task.run(issue)}/>}
